@@ -5302,25 +5302,14 @@ const FAC_SHOW_LEVELS = [
 ];
 function isFelineAthletesRecord(r){ return normalizeKey(r?.association_key)==='feline athletes club'; }
 function facRecordLevel(r){
-  const t=normalizeKey(r?.class || r?.class_name || '');
-
-  // IMPORTANT: every FAC class name begins with "Feline Athletes Club".
-  // Therefore a generic t.includes('athlete') check incorrectly labels
-  // Novice records as Athlete. Match the actual level segment instead.
-  if(/(?:^| - )champion(?: - |$)/.test(t)) return 'champion';
-  if(/(?:^| - )master(?: - |$)/.test(t)) return 'master';
-  if(/(?:^| - )excellent(?: - |$)/.test(t)) return 'excellent';
-  if(/(?:^| - )(advanced|advance)(?: - |$)/.test(t)) return 'advanced';
-  if(/(?:^| - )novice(?: - |$)/.test(t)) return 'novice';
-  if(/(?:^| - )athlete(?: - |$)/.test(t)) return 'athlete';
-  // Grand-opening / legacy FAC divisions retain their original sport-specific
-  // class codes. They compete at Novice until an explicit Ath level is used.
-  const legacyCodes = new Set([
-    'cab','caai','caaii','cach','cagch','fsp','hjn','hji','hja','hjx',
-    'hjch','flj','feq','fcl','fea'
-  ]);
-  const parts = t.split(/\s+-\s+/).map(x => x.replace(/\.$/, '').trim());
-  if (parts.some(part => legacyCodes.has(part))) return 'novice';
+  const raw=String(r?.class || r?.class_name || '');
+  const parts=raw.split(/\s+[-–—]\s+/).map(x=>x.trim().toLowerCase().replace(/\.$/,''));
+  const explicit={novice:'novice',athn:'novice',athlete:'athlete',ath:'athlete',advanced:'advanced',advance:'advanced',atha:'advanced',excellent:'excellent',athx:'excellent',master:'master',math:'master',champion:'champion',championship:'champion',athch:'champion'};
+  const legacy=new Set('cab caai caaii cach cagch fsp afsp xfsp mfsp chsp hjn hji hja hjx hje hjch flj aflj xflj mflj chflj feq afeq xfeq mfeq chfeq fcl afcl xfcl mfcl chfcl fea afea xfea mfea chfea specials'.split(' '));
+  for(const part of parts){
+    if(Object.prototype.hasOwnProperty.call(explicit,part)) return explicit[part];
+    if(legacy.has(part)) return 'novice';
+  }
   return null;
 }
 function facQualification(r){
