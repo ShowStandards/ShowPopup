@@ -1450,12 +1450,13 @@ function resolveActivityForRecord(record, activityTypes, animal) {
   const storedActivityKey = activityBaseKey(record?.activity_key);
 
   if (storedActivityKey) {
-    const storedActivity = (activityTypes || []).find(activity => {
-      const key = activityBaseKey(activity?.activity_key);
-      const name = activityBaseKey(activity?.display_name);
-
-      return key === storedActivityKey || name === storedActivityKey;
-    });
+    const definitions = activityTypes || [];
+    const species = normalizeKey(animal?.species || record?.species);
+    const canonicalKey = canonicalActivityFamilyKey(storedActivityKey, animal || {species});
+    const storedActivity = definitions.find(a => activityBaseKey(a.activity_key) === canonicalKey)
+      || definitions.find(a => activityBaseKey(a.activity_key) === storedActivityKey)
+      || definitions.find(a => activityBaseKey(a.display_name) === storedActivityKey &&
+        (!species || (Array.isArray(a.species) && a.species.includes(species))));
 
     if (storedActivity) {
       return {
@@ -1535,6 +1536,8 @@ function calculateActivityTotals(activityRecords, activityTypes, animal) {
   const activityTotals = {};
 
   activityRecords.forEach(record => {
+    if (normalizeKey(record?.association_key) === "hunting club" ||
+        normalizeKey(record?.class).startsWith("hunting field test")) return;
     const activity = resolveActivityForRecord(record, activityTypes, animal);
     if (!activity) return;
 
