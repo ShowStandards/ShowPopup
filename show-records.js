@@ -1392,7 +1392,7 @@ function isHerdingActivityRecord(record) {
   );
 }
 
-function resolveActivityForRecord(record, activityTypes) {
+function resolveActivityForRecord(record, activityTypes, animal) {
   /*
     ENDURANCE NORMALIZATION
 
@@ -1473,26 +1473,22 @@ function resolveActivityForRecord(record, activityTypes) {
       Retrieving - Novice
   */
   const retrievingText = normalizeKey(record?.class);
-  if (
-    retrievingText === "retrieving" ||
-    retrievingText.startsWith("retrieving -") ||
-    retrievingText === "canine retrieving" ||
-    retrievingText.startsWith("canine retrieving -")
-  ) {
-    const retrievingActivity = (activityTypes || []).find(activity => {
-      const key = activityBaseKey(activity?.activity_key);
-      const name = activityBaseKey(activity?.display_name);
-
-      return (
-        key === "canine retrieving" ||
-        name === "canine retrieving"
-      );
-    });
-
-    return {
-      activity_key: retrievingActivity?.activity_key || "canine_retrieving",
-      display_name: retrievingActivity?.display_name || "Canine Retrieving"
-    };
+  const retrievingKey = activityBaseKey(record?.activity_key);
+  const retrievingSpecies = normalizeKey(animal?.species || record?.species);
+  const explicitFeline = retrievingKey === "feline retrieving" || retrievingText === "feline retrieving" || retrievingText.startsWith("feline retrieving -");
+  const explicitCanine = retrievingKey === "canine retrieving" || retrievingText === "canine retrieving" || retrievingText.startsWith("canine retrieving -");
+  const genericRetrieve = retrievingText === "retrieving" || retrievingText.startsWith("retrieving -") || retrievingKey === "retrieving";
+  if (explicitFeline || explicitCanine || genericRetrieve) {
+    const family = retrievingKey === "feline retrieving" ? "feline retrieving"
+      : retrievingKey === "canine retrieving" ? "canine retrieving"
+      : explicitFeline ? "feline retrieving"
+      : explicitCanine ? "canine retrieving"
+      : retrievingSpecies === "cat" ? "feline retrieving"
+      : retrievingSpecies === "dog" ? "canine retrieving" : "";
+    if (family) {
+      const definition = (activityTypes || []).find(a => activityBaseKey(a.activity_key) === family);
+      return { activity_key: definition?.activity_key || family.replace(/ /g, "_"), display_name: definition?.display_name || family };
+    }
   }
 
   /*
@@ -1678,6 +1674,8 @@ function canonicalActivityFamilyKey(value, animal) {
     }
   };
 
+  if (species === "dog" && key === "coach dog") return "carriage dog";
+  if (species === "horse" && key === "horse racing") return "flat racing";
   return baseCompetitionKey(speciesAliases[species]?.[key] || key);
 }
 
@@ -1693,7 +1691,7 @@ function calculateActivityTotals(activityRecords, activityTypes, animal) {
       normalizeKey(record?.class).startsWith("hunting field test")
     ) return;
 
-    const activity = resolveActivityForRecord(record, activityTypes);
+    const activity = resolveActivityForRecord(record, activityTypes, animal);
     if (!activity) return;
 
     const rawKey = activity.activity_key || activity.display_name;
@@ -1711,8 +1709,10 @@ function calculateActivityTotals(activityRecords, activityTypes, animal) {
       "canine trick",
       "feline trick"
     ].includes(key);
-    const isCatVaulting = normalizeKey(animal?.species) === "cat" &&
-      key === "feline vaulting";
+    const isCatVaulting = normalizeKey(animal?.species) === "cat" && key === "vaulting";
+    const canonicalDefinition = ["carriage dog", "flat racing"].includes(key)
+      ? (activityTypes || []).find(a => activityBaseKey(a.activity_key) === key)
+      : null;
 
     if (!activityTotals[key]) {
       activityTotals[key] = {
@@ -1725,7 +1725,7 @@ function calculateActivityTotals(activityRecords, activityTypes, animal) {
               ? "Trick"
               : (isCatVaulting
                   ? "Vaulting"
-                  : (activity.display_name || fallbackActivityNameFromClass(record.class) || "Unknown Activity"))),
+                  : (canonicalDefinition?.display_name || activity.display_name || fallbackActivityNameFromClass(record.class) || "Unknown Activity"))),
         points: 0
       };
     }
@@ -1826,7 +1826,7 @@ function activityTitleEarnedDate(activityKey, activityRecords, activityTypes, an
   const target = canonicalActivityFamilyKey(activityKey, animal);
 
   const matching = (activityRecords || []).filter(record => {
-    const activity = resolveActivityForRecord(record, activityTypes);
+    const activity = resolveActivityForRecord(record, activityTypes, animal);
     if (!activity) return false;
 
     const matchedKey = canonicalActivityFamilyKey(
