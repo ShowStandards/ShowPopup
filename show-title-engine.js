@@ -1519,6 +1519,13 @@ function canonicalActivityFamilyKey(value, animal) {
     "feline trick", "cat trick"
   ]);
 
+  // 2027 compatibility: preserve historical Vaulting records without rewriting them.
+  // Only generic Vaulting is species-dependent; explicit species keys stay distinct.
+  if (species === "cat" && ["vaulting", "cat vaulting", "feline vaulting"].includes(key)) return "feline vaulting";
+  if (species === "horse" && ["vaulting", "horse vaulting", "equine vaulting"].includes(key)) return "equine vaulting";
+  if (species === "dog" && key === "coach dog") return "carriage dog";
+  if (species === "horse" && key === "horse racing") return "flat racing";
+
   if (!trickAliases.has(key)) return key;
 
   if (species === "horse") return "equine trick";
@@ -1545,16 +1552,21 @@ function calculateActivityTotals(activityRecords, activityTypes, animal) {
       "feline trick"
     ].includes(key);
 
+    const isLegacyFamily = ["feline vaulting", "equine vaulting", "carriage dog", "flat racing"].includes(key);
+    const canonicalDefinition = isLegacyFamily
+      ? (activityTypes || []).find(a => activityBaseKey(a.activity_key) === key)
+      : null;
+
     if (!activityTotals[key]) {
       activityTotals[key] = {
         activity_key: key === "show hunter"
           ? "show_hunter"
-          : (isTrickFamily ? key.replace(/\s+/g, "_") : (activity.activity_key || key)),
+          : ((isTrickFamily || isLegacyFamily) ? key.replace(/\s+/g, "_") : (activity.activity_key || key)),
         display_name: key === "show hunter"
           ? "Show Hunter"
           : (isTrickFamily
               ? "Trick"
-              : (activity.display_name || fallbackActivityNameFromClass(record.class) || "Unknown Activity")),
+              : (canonicalDefinition?.display_name || activity.display_name || fallbackActivityNameFromClass(record.class) || "Unknown Activity")),
         points: 0
       };
     }
