@@ -5558,6 +5558,20 @@ function collapseTeamActivityRecords(records) {
   return collapsed;
 }
 
+function renderHofMedals(inducted) {
+  const rows=Array.isArray(inducted)?inducted:[];
+  const activities=rows.filter(r=>r.category==="activity");
+  const year=r=>String(r.inducted_at||"").slice(0,4)||"Unknown";
+  return [["Conformation","C","#a77b28","conformation"],["Activities","A","#477d9d","activity"],["Versatility","V","#79549b","versatility"]].map(([name,letter,color,category])=>{
+    const entries=rows.filter(r=>r.category===category).sort((a,b)=>String(a.inducted_at).localeCompare(String(b.inducted_at)));
+    if(!entries.length)return "";
+    const first=entries[0];
+    const details=category==="conformation"?["Points at induction: "+Number(first.points_at_induction||0).toLocaleString()]:category==="activity"?entries.map(r=>(r.activity_name||r.activity_key)+" — "+Number(r.points_at_induction||0).toLocaleString()+" points · "+year(r)):activities.map(r=>(r.activity_name||r.activity_key)+(String(r.inducted_at)<=String(first.inducted_at)?" — at induction":" — added later"));
+    const tip=[name+" Hall of Fame","Inducted: "+year(first),...details].join("\n");
+    return '<button type="button" class="ss-hof-medal" title="'+escapeHtml(tip)+'" aria-label="'+escapeHtml(tip)+'" style="background:transparent;border:0;color:inherit;cursor:pointer;display:inline-flex;flex-direction:column;align-items:center;font:inherit;font-size:12px;margin:8px;padding:4px"><svg aria-hidden="true" viewBox="0 0 100 110" width="68" height="75"><path d="M25 55 L15 105 L33 95 L43 106 L52 57 M48 57 L60 106 L72 95 L85 105 L75 55" fill="'+color+'"/><circle cx="50" cy="39" r="35" fill="'+color+'"/><circle cx="50" cy="39" r="30" fill="none" stroke="#f6e8c8" stroke-width="1.5"/><path d="M50 15 L57 30 L74 32 L62 44 L65 61 L50 53 L35 61 L38 44 L26 32 L43 30Z" fill="#f6e8c8"/><text x="50" y="44" text-anchor="middle" font-size="16" font-weight="bold" fill="'+color+'">'+letter+'</text></svg><strong>'+name+'</strong><span>Inducted: '+escapeHtml(year(first))+'</span></button>';
+  }).join("");
+}
+
 function renderHallOfFamePanel(inducted, animal, currentPoints) {
   const rows = Array.isArray(inducted) ? inducted : [];
   const activityRows = rows.filter(entry => entry.category === "activity");
@@ -5635,6 +5649,7 @@ function renderRecords(records, animal, titleRules, activityRules, activityTypes
   return `
     <header class="animal-header">
       <div class="full-name">${escapeHtml(registeredName)}</div>
+      ${hofInductions?.length ? `<div style="text-align:center">${renderHofMedals(hofInductions)}</div>` : ""}
       <div class="animal-meta">${animalInfoLine(animal)}</div>
     </header>
 
@@ -5693,6 +5708,7 @@ function renderRecords(records, animal, titleRules, activityRules, activityTypes
 }
 
 function wireShowRecordTabs() {
+  document.querySelectorAll(".ss-hof-medal").forEach(button => button.addEventListener("click", () => document.querySelector('.main-tab[data-tab="hall-of-fame"]')?.click()));
   document.querySelectorAll(".main-tabs").forEach(nav => {
     nav.addEventListener("click", event => {
       const button = event.target.closest(".main-tab");
