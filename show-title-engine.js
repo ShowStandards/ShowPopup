@@ -1335,7 +1335,7 @@ function isHerdingActivityRecord(record) {
   );
 }
 
-function resolveActivityForRecord(record, activityTypes) {
+function resolveActivityForRecord(record, activityTypes, animal) {
   /*
     ENDURANCE NORMALIZATION
 
@@ -1416,26 +1416,22 @@ function resolveActivityForRecord(record, activityTypes) {
       Retrieving - Novice
   */
   const retrievingText = normalizeKey(record?.class);
-  if (
-    retrievingText === "retrieving" ||
-    retrievingText.startsWith("retrieving -") ||
-    retrievingText === "canine retrieving" ||
-    retrievingText.startsWith("canine retrieving -")
-  ) {
-    const retrievingActivity = (activityTypes || []).find(activity => {
-      const key = activityBaseKey(activity?.activity_key);
-      const name = activityBaseKey(activity?.display_name);
-
-      return (
-        key === "canine retrieving" ||
-        name === "canine retrieving"
-      );
-    });
-
-    return {
-      activity_key: retrievingActivity?.activity_key || "canine_retrieving",
-      display_name: retrievingActivity?.display_name || "Canine Retrieving"
-    };
+  const retrievingKey = activityBaseKey(record?.activity_key);
+  const retrievingSpecies = normalizeKey(animal?.species || record?.species);
+  const explicitFeline = retrievingKey === "feline retrieving" || retrievingText === "feline retrieving" || retrievingText.startsWith("feline retrieving -");
+  const explicitCanine = retrievingKey === "canine retrieving" || retrievingText === "canine retrieving" || retrievingText.startsWith("canine retrieving -");
+  const genericRetrieve = retrievingText === "retrieving" || retrievingText.startsWith("retrieving -") || retrievingKey === "retrieving";
+  if (explicitFeline || explicitCanine || genericRetrieve) {
+    const family = retrievingKey === "feline retrieving" ? "feline retrieving"
+      : retrievingKey === "canine retrieving" ? "canine retrieving"
+      : explicitFeline ? "feline retrieving"
+      : explicitCanine ? "canine retrieving"
+      : retrievingSpecies === "cat" ? "feline retrieving"
+      : retrievingSpecies === "dog" ? "canine retrieving" : "";
+    if (family) {
+      const definition = (activityTypes || []).find(a => activityBaseKey(a.activity_key) === family);
+      return { activity_key: definition?.activity_key || family.replace(/ /g, "_"), display_name: definition?.display_name || family };
+    }
   }
 
   /*
@@ -1539,7 +1535,7 @@ function calculateActivityTotals(activityRecords, activityTypes, animal) {
   const activityTotals = {};
 
   activityRecords.forEach(record => {
-    const activity = resolveActivityForRecord(record, activityTypes);
+    const activity = resolveActivityForRecord(record, activityTypes, animal);
     if (!activity) return;
 
     const rawKey = activity.activity_key || activity.display_name;
@@ -1667,7 +1663,7 @@ function activityTitleEarnedDate(activityKey, activityRecords, activityTypes, an
   const target = canonicalActivityFamilyKey(activityKey, animal);
 
   const matching = (activityRecords || []).filter(record => {
-    const activity = resolveActivityForRecord(record, activityTypes);
+    const activity = resolveActivityForRecord(record, activityTypes, animal);
     if (!activity) return false;
 
     const matchedKey = canonicalActivityFamilyKey(
