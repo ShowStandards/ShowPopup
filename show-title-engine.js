@@ -151,6 +151,8 @@ function findMatchedActivity(classText, activityTypes) {
 }
 
 function getActivityRulesForTotal(total, activityRules) {
+  const exact = activityRules.filter(r => activityBaseKey(r.activity_key) === activityBaseKey(total.activity_key));
+  if (exact.length) return exact;
   return activityRules.filter(r => {
     const ruleKey = activityBaseKey(r.activity_key);
     const totalKey = activityBaseKey(total.activity_key);
@@ -2026,6 +2028,14 @@ function isHerdingActivityRecord(record) {
 }
 
 function resolveActivityForRecord(record, activityTypes) {
+  const species = normalizeKey(record?.species);
+  if (species) activityTypes = (activityTypes || []).filter(a => !Array.isArray(a.species) || !a.species.length || a.species.includes(species));
+  const stored = activityBaseKey(record?.activity_key);
+  const legacy = { "coach dog": "carriage dog", "horse racing": "flat racing", "pleasure driving": "driving", "feline high jump": "high jump", "feline scent detection": "scent detection" };
+  const canonical = legacy[stored] || stored;
+  const exact = (activityTypes || []).find(a => activityBaseKey(a.activity_key) === canonical);
+  if (exact && !["endurance","herding","other","best in field"].includes(canonical)) return {activity_key:exact.activity_key,display_name:exact.display_name};
+
   /*
     ENDURANCE NORMALIZATION
 
@@ -2107,8 +2117,8 @@ function resolveActivityForRecord(record, activityTypes) {
   */
   const retrievingText = normalizeKey(record?.class);
   if (
-    retrievingText === "retrieving" ||
-    retrievingText.startsWith("retrieving -") ||
+    (species !== "cat" && retrievingText === "retrieving") ||
+    (species !== "cat" && retrievingText.startsWith("retrieving -")) ||
     retrievingText === "canine retrieving" ||
     retrievingText.startsWith("canine retrieving -")
   ) {
@@ -2222,7 +2232,7 @@ function calculateActivityTotals(activityRecords, activityTypes, animal) {
   const activityTotals = {};
 
   activityRecords.forEach(record => {
-    const activity = resolveActivityForRecord(record, activityTypes);
+    const activity = resolveActivityForRecord({...record, species: animal?.species || record?.species}, activityTypes);
     if (!activity) return;
 
     const rawKey = activity.activity_key || activity.display_name;
@@ -2345,7 +2355,7 @@ function activityTitleEarnedDate(activityKey, activityRecords, activityTypes, an
   const target = canonicalActivityFamilyKey(activityKey, animal);
 
   const matching = (activityRecords || []).filter(record => {
-    const activity = resolveActivityForRecord(record, activityTypes);
+    const activity = resolveActivityForRecord({...record, species: animal?.species || record?.species}, activityTypes);
     if (!activity) return false;
 
     const matchedKey = canonicalActivityFamilyKey(
