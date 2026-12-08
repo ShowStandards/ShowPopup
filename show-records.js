@@ -909,9 +909,10 @@ const VERSATILITY_CODES = {
   ])
 };
 
+let liveVersatilityMappings = [];
 function getBestVersatilityByCategory(animal, earnedCodes) {
   const species = normalizeKey(animal?.species);
-  const map = VERSATILITY_CODES[species];
+  const map = { ...VERSATILITY_CODES[species], ...Object.fromEntries((liveVersatilityMappings || []).filter(row => row.active && row.species === species).map(row => [titleCodeKey(row.title_code), {category:Number(row.category_number),level:Number(row.level_rank)}])) };
   const bestByCategory = {};
 
   if (!map) return bestByCategory;
@@ -5983,13 +5984,16 @@ async function loadRecords() {
     const uploadMap = await loadUploadMetadataForRecords(supabase, allRows);
     allRows = sortRecordsByUploadAndSeries(allRows, uploadMap);
 
-    const [titleRules, activityRules, activityTypes, totalRules, herdingRules] = await Promise.all([
+    const [titleRules, activityRules, activityTypes, totalRules, herdingRules, versatilityMappings] = await Promise.all([
       getTableRows("title_rules"),
       getTableRows("activity_title_rules"),
       getTableRows("activity_types"),
       getTableRows("total_award_activity_rules"),
-      getTableRows("herding_title_rules")
+      getTableRows("herding_title_rules"),
+      getTableRows("versatility_title_map").catch(() => [])
     ]);
+    liveVersatilityMappings = versatilityMappings || [];
+    window.ShowStandardTitleEngine?.setVersatilityMappings?.(versatilityMappings);
 
     // ROM / ROMX / SprROM / SprROMX depend on offspring conformation achievement.
     // Load the canonical conformation rules first, then calculate breeding awards
