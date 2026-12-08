@@ -4969,7 +4969,8 @@ function isSpanielBOB(record) {
   const p = normalizeKey(record?.placement);
   // Higher conformation awards imply a Best of Breed win at that show.
   // Do not infer BOB from Reserve Best of Breed or specialty-only awards.
-  return p === "bob" ||
+  return p === "biss" || p === "best in show specialty" ||
+    p === "bob" ||
     p === "best of breed" ||
     /^best of breed\b/.test(p) ||
     /^(?:big|rbig|bis|rbis)$/.test(p) ||
