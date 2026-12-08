@@ -4018,7 +4018,8 @@ function getPointBasedTitleRows(records, titleRules, activityRules, activityType
     if (!mergedTotals.has(key)) mergedTotals.set(key, { ...total, activity_key: key.replace(/\\s+/g, "_"), points: 0 });
     const merged = mergedTotals.get(key);
     merged.points += Number(total.points || 0);
-    if (baseCompetitionKey(merged.display_name) !== key) merged.display_name = key;
+    // Keep the configured display label even when it differs from the historical key.
+    if (!merged.display_name) merged.display_name = total.display_name || key;
   });
 
   Array.from(mergedTotals.values()).forEach(total => {
@@ -4351,12 +4352,13 @@ function activityFilterKey(record, activityTypes) {
 }
 
 function cleanActivityDisplayName(value) {
-  return String(value || "")
+  const label = String(value || "")
     // Activity divisions/groups are class subdivisions, not separate activities.
     // Example: "Canine Treibball Team - Herding" -> "Canine Treibball Team"
     .replace(/\s+-\s+[^-]+$/g, "")
     .replace(/\s+/g, " ")
     .trim();
+  return /^driving$/i.test(label) ? "Pleasure Driving" : label;
 }
 
 function activityFilterLabel(record, activityTypes) {
