@@ -1528,7 +1528,7 @@ function resolveActivityForRecord(record, activityTypes) {
       .trim();
     if (/^best\s+in\s+field$/i.test(parentName)) parentName = '';
     // A valid stored sport takes precedence over an ambiguous class label.
-    const storedIsSport = storedActivityKey && !isBifKey;
+    const storedIsSport = storedActivityKey && !isBifKey && storedActivityKey !== 'other';
     const sportName = storedIsSport ? record.activity_key : parentName;
     if (sportName) {
       const base = activityBaseKey(sportName);
@@ -1543,10 +1543,7 @@ function resolveActivityForRecord(record, activityTypes) {
         activityBaseKey(a.activity_key) === resolved ||
         activityBaseKey(a.display_name) === resolved
       );
-      return {
-        activity_key: parent?.activity_key || resolved.replace(/\s+/g, '_'),
-        display_name: parent?.display_name || resolved.replace(/\b\w/g, c => c.toUpperCase())
-      };
+      if (parent && activityBaseKey(parent.activity_key) !== 'other') return {activity_key: parent.activity_key, display_name: parent.display_name};
     }
     // Unattributed historical BIF: never manufacture a standalone BIF sport.
     return {activity_key:'other',display_name:'Other'};
@@ -1701,7 +1698,7 @@ function calculateActivityTotals(activityRecords, activityTypes, animal) {
     // point/title rows. Normal site Hunting records have no hunting_club
     // association_key, so the real Hunting activity remains untouched.
     if (
-      ["hunting club", "hunting_club"].includes(normalizeKey(record?.association_key)) ||
+      ["hunting club", "hunting_club", "ihass"].includes(normalizeKey(record?.association_key)) ||
       normalizeKey(record?.class).startsWith("hunting field test")
     ) return;
 
