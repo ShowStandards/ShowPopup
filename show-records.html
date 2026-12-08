@@ -29,7 +29,7 @@ window.addEventListener("error", function (event) {
 <script>
 (function () {
   const params = new URLSearchParams(window.location.search);
-  const version = params.get("v") || Date.now();
+  const version = (params.get("v") || "") + "-20261208-driving-" + Date.now();
 
   // Load Show Records CSS
   const css = document.createElement("link");
