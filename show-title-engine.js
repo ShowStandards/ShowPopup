@@ -841,7 +841,8 @@ const VERSATILITY_CODES = {
       "RATCh",
       "WNC",
       "EE",
-      "CFCh"
+      "CFCh",
+      "GrHRCh"
     ],
     [
       "SHA",
@@ -1162,27 +1163,31 @@ const VERSATILITY_CODES = {
       "TTH",
       "TAH",
       "LTI",
-      "SMSR"
+      "SMSR",
+      "NTH"
     ],
     [
       "IntCh",
       "WCh",
       "ITD",
       "LTT",
-      "SMS1"
+      "SMS1",
+      "ITH"
     ],
     [
       "SprWCh",
       "UniCh",
       "ATD",
       "LT1L",
-      "SMS2"
+      "SMS2",
+      "ATH"
     ],
     [
       "HOF",
       "ETD",
       "LT2L",
-      "SMS3"
+      "SMS3",
+      "ETH"
     ],
     [
       "HOL",
@@ -1190,7 +1195,8 @@ const VERSATILITY_CODES = {
       "LT3L",
       "LTM",
       "SMS4",
-      "SMSP"
+      "SMSP",
+      "THCh."
     ]
   ],
   [
@@ -1224,7 +1230,8 @@ const VERSATILITY_CODES = {
       "CBD2L",
       "WD2L",
       "IHD2L",
-      "CIHD2L"
+      "CIHD2L",
+      "WD1L"
     ],
     [
       "DPST",
@@ -1233,7 +1240,8 @@ const VERSATILITY_CODES = {
       "CBD3L",
       "WD3L",
       "IHD3L",
-      "CIHD3L"
+      "CIHD3L",
+      "CD2L"
     ],
     [
       "DInt2",
@@ -1254,7 +1262,9 @@ const VERSATILITY_CODES = {
       "MDN",
       "CDrN",
       "WDTN",
-      "LSN"
+      "LSN",
+      "ScDR",
+      "WTPR"
     ],
     [
       "DrN",
@@ -1264,7 +1274,9 @@ const VERSATILITY_CODES = {
       "DrDgI",
       "MDI",
       "CDrI",
-      "WDTI"
+      "WDTI",
+      "ScD1",
+      "WTP1"
     ],
     [
       "DrInt",
@@ -1274,7 +1286,8 @@ const VERSATILITY_CODES = {
       "DrDgA",
       "MDA",
       "CDrA",
-      "WDTA"
+      "WDTA",
+      "ScD2"
     ],
     [
       "DrO",
@@ -1284,7 +1297,8 @@ const VERSATILITY_CODES = {
       "DrDgCh.",
       "MDCh.",
       "CDrCh.",
-      "WDTCh."
+      "WDTCh.",
+      "ScD3"
     ],
     [
       "DrA",
@@ -1294,30 +1308,41 @@ const VERSATILITY_CODES = {
       "DrDgGCh.",
       "MDGCh.",
       "CDrGCh.",
-      "WDTGCh."
+      "WDTGCh.",
+      "ScDP"
     ]
   ],
   [
     [
       "NGH",
       "GDI",
-      "GDT"
+      "GDT",
+      "GaER",
+      "GaPR"
     ],
     [
       "IGH",
-      "GD1L"
+      "GD1L",
+      "GaE1",
+      "GaP1"
     ],
     [
       "AGH",
-      "GD2L"
+      "GD2L",
+      "GaE2",
+      "GaP2"
     ],
     [
       "GHCh",
-      "GD3L"
+      "GD3L",
+      "GaE3",
+      "GaP3"
     ],
     [
       "GHGCh",
-      "GDM"
+      "GDM",
+      "GaEP",
+      "GaPP"
     ]
   ],
   [
@@ -1358,7 +1383,8 @@ const VERSATILITY_CODES = {
       "HG2",
       "BR2",
       "GY3",
-      "PBCh."
+      "PBCh.",
+      "EnA"
     ],
     [
       "G1",
@@ -1377,7 +1403,14 @@ const VERSATILITY_CODES = {
       "EPI",
       "EI",
       "EPT",
-      "XCN"
+      "XCN",
+      "EER",
+      "EPR",
+      "EVR",
+      "PoR",
+      "SStR",
+      "TCR",
+      "VaR"
     ],
     [
       "S3",
@@ -1385,28 +1418,56 @@ const VERSATILITY_CODES = {
       "HPG",
       "ET",
       "EO",
-      "XCI"
+      "XCI",
+      "EE1",
+      "EP1",
+      "EV1",
+      "Po1",
+      "SSt1",
+      "TC1",
+      "Va1"
     ],
     [
       "S5",
       "S6",
       "H1",
       "E*",
-      "XCA"
+      "XCA",
+      "EE2",
+      "EP2",
+      "EV2",
+      "Po2",
+      "SSt2",
+      "TC2",
+      "Va2"
     ],
     [
       "S7",
       "S8",
       "H2",
       "E**",
-      "XCCh."
+      "XCCh.",
+      "EE3",
+      "EP3",
+      "EV3",
+      "Po3",
+      "SSt3",
+      "TC3",
+      "Va3"
     ],
     [
       "S9",
       "SGP",
       "HR",
       "E***",
-      "XCGCh."
+      "XCGCh.",
+      "EEP",
+      "EPP",
+      "EVP",
+      "PoP",
+      "SSt4",
+      "TCP",
+      "VaP"
     ]
   ],
   [
@@ -1417,7 +1478,8 @@ const VERSATILITY_CODES = {
       "RGr",
       "TPN",
       "MArN",
-      "TRECN"
+      "TRECN",
+      "TLR"
     ],
     [
       "WP1",
@@ -1426,7 +1488,8 @@ const VERSATILITY_CODES = {
       "RR",
       "TPI",
       "MArI",
-      "TRECI"
+      "TRECI",
+      "TL1"
     ],
     [
       "WP2",
@@ -1435,7 +1498,8 @@ const VERSATILITY_CODES = {
       "RN",
       "TPA",
       "MArA",
-      "TRECA"
+      "TRECA",
+      "TL2"
     ],
     [
       "WP3",
@@ -1444,7 +1508,8 @@ const VERSATILITY_CODES = {
       "RNP",
       "TPCh.",
       "MArCh.",
-      "TRECCh."
+      "TRECCh.",
+      "TL3"
     ],
     [
       "WPP",
@@ -1453,7 +1518,8 @@ const VERSATILITY_CODES = {
       "RP",
       "TPGCh.",
       "MArGCh.",
-      "TRECGCh."
+      "TRECGCh.",
+      "TLP"
     ]
   ],
   [
@@ -1462,43 +1528,60 @@ const VERSATILITY_CODES = {
       "ROR",
       "WCR",
       "WEN",
-      "GTN"
+      "GTN",
+      "TdHR"
     ],
     [
       "C1",
       "RO1",
       "WC1",
       "WEI",
-      "GTI"
+      "GTI",
+      "TdH1"
     ],
     [
       "C2",
       "RO2",
       "WC2",
       "WEA",
-      "GTA"
+      "GTA",
+      "TdH2"
     ],
     [
       "C3",
       "RO3",
       "WC3",
       "WECh.",
-      "GTCh."
+      "GTCh.",
+      "TdH3"
     ],
     [
       "CP",
       "ROP",
       "WCP",
       "WEGCh.",
-      "GTGCh."
+      "GTGCh.",
+      "TdHP"
     ]
   ]
 ])
 };
 
+const LIVE_VERSATILITY_CODES = {};
+function setVersatilityMappings(rows) {
+  const next = {};
+  for (const row of rows || []) {
+    const species = normalizeKey(row.species);
+    const category = Number(row.category_number), level = Number(row.level_rank);
+    const key = titleCodeKey(row.title_code);
+    if (!row.active || !VERSATILITY_CODES[species] || !key || !Number.isInteger(category) || category < 1 || category > ({dog:7,cat:6,horse:8}[species]) || !Number.isInteger(level) || level < 1 || level > 5) continue;
+    (next[species] ||= {})[key] = {category, level};
+  }
+  for (const species of Object.keys(next)) LIVE_VERSATILITY_CODES[species] = next[species];
+}
 function getBestVersatilityByCategory(animal, earnedCodes) {
   const species = normalizeKey(animal?.species);
-  const map = VERSATILITY_CODES[species];
+  const map = { ...VERSATILITY_CODES[species], ...LIVE_VERSATILITY_CODES[species] };
   const bestByCategory = {};
 
   if (!map) return bestByCategory;
@@ -4546,8 +4629,9 @@ function versatilityCategoryNames(species) {
     7:"Tracking & Search and Rescue"
   };
   if (s === "cat") return {
-    1:"Conformation & Trick", 2:"Agility, Obedience & Rally",
-    3:"Fishing, Retrieving & Scent", 4:"Stunt, Vaulting, Treibball & High Jump"
+    1:"Conformation & Performance", 2:"Training & Partnership",
+    3:"Agility & Movement", 4:"Jumping & Balance",
+    5:"Hunting & Retrieval", 6:"Problem Solving & Games"
   };
   if (s === "horse") return {
     1:"Conformation, Trick & Testing", 2:"Dressage Sports", 3:"Driving Sports",
@@ -5669,14 +5753,17 @@ async function buildRegisteredNameShared(animal, records) {
     activityRules,
     activityTypes,
     totalRules,
-    herdingRules
+    herdingRules,
+    versatilityMappings
   ] = await Promise.all([
     getTableRows("title_rules"),
     getTableRows("activity_title_rules"),
     getTableRows("activity_types"),
     getTableRows("total_award_activity_rules"),
-    getTableRows("herding_title_rules")
+    getTableRows("herding_title_rules"),
+    getTableRows("versatility_title_map").catch(() => [])
   ]);
+  setVersatilityMappings(versatilityMappings);
 
   if (animal?.id) {
     try {
@@ -5704,6 +5791,7 @@ async function buildRegisteredNameShared(animal, records) {
 
 window.ShowStandardTitleEngine = Object.freeze({
   buildRegisteredName: buildRegisteredNameShared,
+  setVersatilityMappings,
 
   calculateTitleData(records, animal, titleRules, activityRules, activityTypes, totalRules, herdingRules) {
     return calculateTitleData(
