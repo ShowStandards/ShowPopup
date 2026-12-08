@@ -2150,6 +2150,41 @@ function resolveActivityForRecord(record, activityTypes) {
   */
   const storedActivityKey = activityBaseKey(record?.activity_key);
 
+  // Normalize every historical Best in Field spelling in one place.
+  // Preserve the class and points; only resolve its parent activity.
+  const classText = String(record?.class || '').trim();
+  const isBifKey = /\bbest[\s_-]*in[\s_-]*field\b/i.test(String(record?.activity_key || ''));
+  const isBifClass = /\bbest[\s_-]*in[\s_-]*field\b/i.test(classText);
+  if (isBifKey || isBifClass) {
+    let parentName = classText
+      .replace(/\s*[-–—]\s*best\s+in\s+field\b.*$/i, '')
+      .replace(/\s+best\s+in\s+field\b.*$/i, '')
+      .trim();
+    if (/^best\s+in\s+field$/i.test(parentName)) parentName = '';
+    // A valid stored sport takes precedence over an ambiguous class label.
+    const storedIsSport = storedActivityKey && !isBifKey && storedActivityKey !== 'other';
+    const sportName = storedIsSport ? record.activity_key : parentName;
+    if (sportName) {
+      const base = activityBaseKey(sportName);
+      const aliases = {
+        'canine tracking':'tracking', 'canine hunting':'hunting',
+        'canine barn hunt':'barn hunt', 'canine falconry':'falconry',
+        'canine lure coursing':'lure coursing', 'canine retrieving':'canine retrieving',
+        'retrieving':species === 'cat' ? 'feline retrieving' : 'canine retrieving', 'canine coon hunting':'coon hunting'
+      };
+      const resolved = aliases[base] || base;
+      const parent = (activityTypes || []).find(a =>
+        activityBaseKey(a.activity_key) === resolved ||
+        activityBaseKey(a.display_name) === resolved
+      );
+      if (parent && activityBaseKey(parent.activity_key) !== 'other') return {activity_key: parent.activity_key, display_name: parent.display_name};
+    }
+    // Unattributed historical BIF: never manufacture a standalone BIF sport.
+    return {activity_key:'other',display_name:'Other'};
+  }
+
+
+
   const stored = activityBaseKey(record?.activity_key);
   const legacy = { "coach dog": "carriage dog", "horse racing": "flat racing", "pleasure driving": "driving", "feline high jump": "high jump", "feline scent detection": "scent detection" };
   const canonical = legacy[stored] || stored;
@@ -2235,12 +2270,14 @@ function calculateActivityTotals(activityRecords, activityTypes, animal) {
   const activityTotals = {};
 
   activityRecords.forEach(record => {
+    if (["hunting club","hunting_club","ihass"].includes(normalizeKey(record?.association_key)) || normalizeKey(record?.class).startsWith("hunting field test")) return;
     const activity = resolveActivityForRecord({...record, species: animal?.species || record?.species}, activityTypes);
     if (!activity) return;
 
     const rawKey = activity.activity_key || activity.display_name;
     const key = canonicalActivityFamilyKey(rawKey, animal);
     if (!key) return;
+    if (key === "other" && /\bbest[\s_-]*in[\s_-]*field\b/i.test(String(record?.class || "")+" "+String(record?.activity_key || ""))) return;
 
     const isTrickFamily = [
       "equine trick",
