@@ -1396,11 +1396,7 @@ function isHerdingActivityRecord(record) {
 function resolveActivityForRecord(record, activityTypes) {
   const species = normalizeKey(record?.species);
   if (species) activityTypes = (activityTypes || []).filter(a => !Array.isArray(a.species) || !a.species.length || a.species.includes(species));
-  const stored = activityBaseKey(record?.activity_key);
-  const legacy = { "coach dog": "carriage dog", "horse racing": "flat racing", "pleasure driving": "driving", "feline high jump": "high jump", "feline scent detection": "scent detection" };
-  const canonical = legacy[stored] || stored;
-  const exact = (activityTypes || []).find(a => activityBaseKey(a.activity_key) === canonical);
-  if (exact && !["endurance","herding","other","best in field"].includes(canonical)) return {activity_key:exact.activity_key,display_name:exact.display_name};
+
 
   /*
     ENDURANCE NORMALIZATION
@@ -1482,9 +1478,10 @@ function resolveActivityForRecord(record, activityTypes) {
       Retrieving - Novice
   */
   const retrievingText = normalizeKey(record?.class);
+  const storedRetrievingKey = activityBaseKey(record?.activity_key);
   if (
-    (species !== "cat" && retrievingText === "retrieving") ||
-    (species !== "cat" && retrievingText.startsWith("retrieving -")) ||
+    (species !== "cat" && storedRetrievingKey !== "feline retrieving" && retrievingText === "retrieving") ||
+    (species !== "cat" && storedRetrievingKey !== "feline retrieving" && retrievingText.startsWith("retrieving -")) ||
     retrievingText === "canine retrieving" ||
     retrievingText.startsWith("canine retrieving -")
   ) {
@@ -1539,7 +1536,7 @@ function resolveActivityForRecord(record, activityTypes) {
         'canine tracking':'tracking', 'canine hunting':'hunting',
         'canine barn hunt':'barn hunt', 'canine falconry':'falconry',
         'canine lure coursing':'lure coursing', 'canine retrieving':'canine retrieving',
-        'retrieving':'canine retrieving', 'canine coon hunting':'coon hunting'
+        'retrieving':species === 'cat' ? 'feline retrieving' : 'canine retrieving', 'canine coon hunting':'coon hunting'
       };
       const resolved = aliases[base] || base;
       const parent = (activityTypes || []).find(a =>
@@ -1554,6 +1551,12 @@ function resolveActivityForRecord(record, activityTypes) {
     // Unattributed historical BIF: never manufacture a standalone BIF sport.
     return {activity_key:'other',display_name:'Other'};
   }
+
+  const stored = activityBaseKey(record?.activity_key);
+  const legacy = { "coach dog": "carriage dog", "horse racing": "flat racing", "pleasure driving": "driving", "feline high jump": "high jump", "feline scent detection": "scent detection" };
+  const canonical = legacy[stored] || stored;
+  const exact = (activityTypes || []).find(a => activityBaseKey(a.activity_key) === canonical);
+  if (exact && !["endurance","herding","other","best in field"].includes(canonical)) return {activity_key:exact.activity_key,display_name:exact.display_name};
 
   if (storedActivityKey) {
     const storedActivity = (activityTypes || []).find(activity => {
