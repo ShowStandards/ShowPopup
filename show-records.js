@@ -1698,7 +1698,7 @@ function calculateActivityTotals(activityRecords, activityTypes, animal) {
     // point/title rows. Normal site Hunting records have no hunting_club
     // association_key, so the real Hunting activity remains untouched.
     if (
-      ["hunting club", "hunting_club", "ihass"].includes(normalizeKey(record?.association_key)) ||
+      (["hunting club", "hunting_club"].includes(normalizeKey(record?.association_key)) || (normalizeKey(record?.association_key) === "ihass" && normalizeKey(record?.association_event_type) !== "gaiting")) ||
       normalizeKey(record?.class).startsWith("hunting field test")
     ) return;
 
