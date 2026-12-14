@@ -2270,7 +2270,7 @@ function calculateActivityTotals(activityRecords, activityTypes, animal) {
   const activityTotals = {};
 
   activityRecords.forEach(record => {
-    if (["hunting club","hunting_club","ihass"].includes(normalizeKey(record?.association_key)) || normalizeKey(record?.class).startsWith("hunting field test")) return;
+    if ((["hunting club","hunting_club"].includes(normalizeKey(record?.association_key)) || (normalizeKey(record?.association_key) === "ihass" && normalizeKey(record?.association_event_type) !== "gaiting")) || normalizeKey(record?.class).startsWith("hunting field test")) return;
     const activity = resolveActivityForRecord({...record, species: animal?.species || record?.species}, activityTypes);
     if (!activity) return;
 
